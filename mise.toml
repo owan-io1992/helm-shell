@@ -1,0 +1,8 @@
+[tools]
+bats = "1.14.0"
+helm = "4.3.1"
+shellcheck = "0.11.0"
+
+[env]
+# gpg key that signs release tarballs. Override in mise.local.toml.
+HELM_SIGN_KEY = "F8C7F65520712F20AD183FEDD3A0026BA12CE5E4"

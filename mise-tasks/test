@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run shellcheck and bats tests"
+set -euo pipefail
+shellcheck -x lib/*.sh plugins/*/*.sh examples/*/script/*.sh mise-tasks/*
+bats tests

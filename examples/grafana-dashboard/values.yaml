@@ -1,0 +1,6 @@
+# Must match the labels of your Grafana resource.
+instanceSelector:
+  matchLabels:
+    dashboards: grafana
+# Filled by script/compress_dashboard.sh: <name>: <base64 of gzipped JSON>
+dashboards: {}

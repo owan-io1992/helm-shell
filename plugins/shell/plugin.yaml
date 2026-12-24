@@ -1,0 +1,11 @@
+apiVersion: v1
+type: cli/v1
+name: shell
+version: 0.1.0
+runtime: subprocess
+config:
+  shortHelp: Run chart scripts to generate values, then run a helm command
+  usage: 'shell "<script> [args]"... -- <helm command>'
+runtimeConfig:
+  platformCommand:
+    - command: ${HELM_PLUGIN_DIR}/run.sh

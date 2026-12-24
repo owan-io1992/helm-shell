@@ -1,0 +1,11 @@
+{{- range $name, $data := .Values.dashboards }}
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: {{ $name | lower | replace "_" "-" }}
+spec:
+  instanceSelector:
+    {{- toYaml $.Values.instanceSelector | nindent 4 }}
+  gzipJson: {{ $data | quote }}
+{{- end }}

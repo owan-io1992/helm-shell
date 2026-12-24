@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#MISE description="Package both plugins into signed tarballs (default: dist/)"
+#MISE raw=true
+# Signs with the gpg key HELM_SIGN_KEY (fingerprint or uid; default in mise.toml).
+# The secret key is exported to a private temp dir and removed on exit.
+# HELM_SIGN=false builds unsigned tarballs.
+# HELM_SIGN_PASSPHRASE_FILE is optional; without it Helm prompts.
+set -euo pipefail
+
+repo=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+dest=${1:-$repo/dist}
+mkdir -p -- "$dest"
+
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+
+sign=(--sign=false)
+if [[ ${HELM_SIGN:-true} != false ]]; then
+  key=${HELM_SIGN_KEY:?set HELM_SIGN_KEY, or HELM_SIGN=false for unsigned tarballs}
+  # Helm matches --key against the uid, not the fingerprint.
+  uid=$(gpg --batch --with-colons --list-secret-keys "$key" |
+    awk -F: '$1 == "uid" { print $10; exit }')
+  [[ -n $uid ]] || { echo "package: no secret key for: $key" >&2; exit 1; }
+  # Helm cannot read the GnuPG 2 keybox, only a legacy keyring.
+  gpg --export-secret-keys "$key" >"$stage/secring.gpg"
+  sign=(--key "$uid" --keyring "$stage/secring.gpg")
+  if [[ -n ${HELM_SIGN_PASSPHRASE_FILE:-} ]]; then
+    sign+=(--passphrase-file "$HELM_SIGN_PASSPHRASE_FILE")
+  fi
+  # Public key for installers: helm plugin install --keyring pubring.gpg
+  gpg --batch --export "$key" >"$dest/pubring.gpg"
+fi
+
+for plugin in shell shell-getter; do
+  # -L turns the lib/ symlink into a real directory.
+  cp -RL -- "$repo/plugins/$plugin" "$stage/$plugin"
+  helm plugin package "$stage/$plugin" --destination "$dest" "${sign[@]}"
+done

@@ -1,0 +1,12 @@
+apiVersion: v1
+type: getter/v1
+name: shell-getter
+version: 0.1.0
+runtime: subprocess
+config:
+  protocols: [shell]
+runtimeConfig:
+  protocolCommands:
+    - platformCommand:
+        - command: get.sh
+      protocols: [shell]
